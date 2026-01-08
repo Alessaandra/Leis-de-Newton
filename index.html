@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newton's Lab – Simulador de Dinâmica</title>
+    <style>
+        :root {
+            --primary: #ff5722;
+            --secondary: #ff9800;
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #e0e0e0;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            padding: 40px 20px;
+            background: linear-gradient(to bottom, #000, var(--bg));
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        h2 { color: var(--primary); margin-top: 0; }
+
+        label { display: block; margin: 15px 0 5px; font-size: 0.9rem; }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #2c2c2c;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background: var(--secondary); }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #252525;
+            border-left: 4px solid var(--primary);
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .formula {
+            display: block;
+            text-align: center;
+            font-family: serif;
+            font-style: italic;
+            background: #333;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🍎 Newton's Lab</h1>
+    <p>Simulador Interativo de Dinâmica</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>🚀 2ª Lei: Força e Aceleração</h2>
+        <span class="formula">F = m · a</span>
+        
+        <label>Massa do objeto (kg):</label>
+        <input type="number" id="massaF" placeholder="Ex: 10">
+        
+        <label>Aceleração desejada (m/s²):</label>
+        <input type="number" id="acelF" placeholder="Ex: 2">
+        
+        <button onclick="calcularForca()">Calcular Força Necessária</button>
+        
+        <div id="resForca" class="result"></div>
+    </div>
+
+    <div class="card">
+        <h2>🌍 Gravidade e Peso</h2>
+        <span class="formula">P = m · g</span>
+        
+        <label>Sua massa na Terra (kg):</label>
+        <input type="number" id="massaP" placeholder="Sua massa (ex: 70)">
+        
+        <label>Escolha o Destino:</label>
+        <select id="planeta">
+            <option value="9.8">Terra (9.8 m/s²)</option>
+            <option value="1.6">Lua (1.6 m/s²)</option>
+            <option value="3.7">Marte (3.7 m/s²)</option>
+            <option value="24.8">Júpiter (24.8 m/s²)</option>
+        </select>
+        
+        <button onclick="calcularPeso()">Calcular meu Peso lá</button>
+        
+        <div id="resPeso" class="result"></div>
+    </div>
+
+</div>
+
+<script>
+    function calcularForca() {
+        const m = parseFloat(document.getElementById('massaF').value);
+        const a = parseFloat(document.getElementById('acelF').value);
+        const res = document.getElementById('resForca');
+
+        if (m > 0 && !isNaN(a)) {
+            const f = m * a;
+            res.style.display = 'block';
+            res.innerHTML = `
+                <strong>Resultado: ${f.toFixed(2)} Newtons</strong><br><br>
+                💡 <strong>Explicação:</strong> De acordo com a 2ª Lei de Newton, para mover uma massa de ${m}kg 
+                com essa aceleração, você precisa aplicar uma força total de ${f}N.
+            `;
+        } else {
+            alert("Por favor, insira valores válidos.");
+        }
+    }
+
+    function calcularPeso() {
+        const m = parseFloat(document.getElementById('massaP').value);
+        const g = parseFloat(document.getElementById('planeta').value);
+        const nomePlaneta = document.getElementById('planeta').options[document.getElementById('planeta').selectedIndex].text;
+        const res = document.getElementById('resPeso');
+
+        if (m > 0) {
+            const p = m * g;
+            res.style.display = 'block';
+            res.innerHTML = `
+                <strong>Seu peso em ${nomePlaneta}: ${p.toFixed(2)} N</strong><br><br>
+                💡 <strong>Dica:</strong> Lembre-se que sua <strong>massa</strong> (${m}kg) não muda, 
+                o que muda é a força com que o planeta te puxa para baixo!
+            `;
+        } else {
+            alert("Por favor, insira uma massa válida.");
+        }
+    }
+</script>
+
+</body>
+</html>
