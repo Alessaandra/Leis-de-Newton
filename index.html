@@ -140,6 +140,18 @@
         <div id="resPeso" class="result"></div>
     </div>
 
+    <div class="card">
+        <h2>🛶 3ª Lei: Ação e Reação</h2>
+        <p style="font-size: 0.85rem; color: #b0bec5;">Toda ação gera uma reação de igual intensidade e sentido oposto.</p>
+        
+        <label>Força de Empuxo do Remador (N):</label>
+        <input type="number" id="forcaAcao" placeholder="Ex: 150">
+        
+        <button onclick="calcularReacao()">Simular Impacto</button>
+        
+        <div id="resReacao" class="result"></div>
+    </div>
+    
 </div>
 
 <script>
@@ -177,6 +189,23 @@
             `;
         } else {
             alert("Por favor, insira uma massa válida.");
+        }
+    }
+
+    function calcularReacao() {
+        const f = parseFloat(document.getElementById('forcaAcao').value);
+        const res = document.getElementById('resReacao');
+
+        if (!isNaN(f) && f !== 0) {
+            res.style.display = 'block';
+            res.innerHTML = `
+                <strong>Força de Reação: ${Math.abs(f)} N</strong><br><br>
+                💡 <b>O que aconteceu?</b><br>
+                Ao aplicar uma força de ${f}N contra a água, a água reage empurrando o barco com os mesmos <b>${Math.abs(f)}N</b> no sentido oposto.<br><br>
+                ⚠️ <b>Lembre-se:</b> Embora as forças sejam iguais, elas não se anulam porque atuam em objetos diferentes (Remo vs. Água).
+            `;
+        } else {
+            alert("Insira um valor de força para ver a reação.");
         }
     }
 </script>
