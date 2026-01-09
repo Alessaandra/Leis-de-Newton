@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Leis de Newton</title>
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --card: #161b22;
+            --primary: #f43f5e; /* Tom avermelhado para Dinâmica/Força */
+            --secondary: #fb7185;
+            --text: #f0f6fc;
+            --wrong: #ff4b2b;
+            --correct: #00c853;
+            --border: #30363d;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .quiz-container { max-width: 800px; width: 100%; }
+        header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid var(--primary); padding-bottom: 15px; }
+        
+        .score-board { position: sticky; top: 10px; background: var(--primary); color: #fff; padding: 12px 25px; border-radius: 30px; font-weight: bold; z-index: 100; box-shadow: 0 4px 15px rgba(244, 63, 94, 0.4); margin-bottom: 20px; }
+        
+        .question-card { background: var(--card); border-radius: 12px; padding: 25px; margin-bottom: 25px; border: 1px solid var(--border); }
+        h3 { color: var(--secondary); margin-top: 0; }
+        
+        .option-btn { width: 100%; background: #0d1117; border: 1px solid var(--border); color: var(--text); padding: 14px; border-radius: 8px; cursor: pointer; text-align: left; margin-bottom: 10px; transition: 0.2s; }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #1c2128; }
+        .option-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        .feedback { display: none; margin-top: 15px; padding: 15px; border-radius: 8px; font-size: 0.95rem; line-height: 1.5; border-left: 5px solid; }
+        .correct-box { background: rgba(0, 200, 83, 0.1); border-color: var(--correct); color: #69f0ae; }
+        .wrong-box { background: rgba(255, 75, 43, 0.1); border-color: var(--wrong); color: #ff8a80; }
+
+        #certificate { display: none; background: #fff; color: #1a1a1a; padding: 50px; border: 15px double var(--primary); text-align: center; margin-top: 30px; position: relative; width: 100%; box-sizing: border-box; }
+        .cert-name { font-size: 2.5rem; font-weight: bold; color: #9f1239; margin: 25px 0; border-bottom: 2px solid #ccc; }
+        
+        .reset-btn { background: #30363d; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🍎 Dinâmica: Leis de Newton</h1>
+    <p>Inércia, Força e Ação & Reação</p>
+</header>
+
+<div class="score-board">Progresso: <span id="answered">0</span>/10 | Acertos: <span id="score">0</span></div>
+
+<button class="reset-btn" onclick="resetQuiz()">🔄 Reiniciar Desafio</button>
+
+
+
+<div class="quiz-container" id="quiz"></div>
+
+<div id="final-area" style="display:none; text-align:center; width:100%;">
+    <div id="certificate">
+        <p style="font-size: 1.1rem; letter-spacing: 4px;">📜 CERTIFICADO DE MESTRE</p>
+        <h2 style="font-size: 2rem;">DINÂMICA NEWTONIANA</h2>
+        <p>Certificamos que o(a) estudante</p>
+        <div class="cert-name" id="userName">ESTUDANTE</div>
+        <p>concluiu com êxito os desafios sobre as Forças e o Movimento.</p>
+        <p>Aproveitamento: <b><span id="finalGrade">0</span>%</b></p>
+        <div style="margin-top:20px; font-style: italic;">"Se vi mais longe, foi por estar sobre ombros de gigantes." — Isaac Newton</div>
+    </div>
+    <button onclick="window.print()" style="margin: 30px; padding: 15px 30px; background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 8px;">📄 Imprimir Certificado</button>
+</div>
+
+<script>
+    const questions = [
+        { q: "1. Qual lei afirma que um corpo tende a manter seu estado de repouso ou MRU caso a resultante das forças seja nula?", options: ["1ª Lei (Inércia)", "2ª Lei (Princípio Fundamental)", "3ª Lei (Ação e Reação)"], correct: 0, explain: "A Inércia é a resistência natural que os corpos oferecem à mudança de seu estado de movimento." },
+        { q: "2. Se a massa de um objeto dobra e a força aplicada continua a mesma, o que acontece com a aceleração?", options: ["Dobra", "Cai pela metade", "Fica igual"], correct: 1, explain: "F = m.a. Se a massa (m) aumenta, a aceleração (a) deve diminuir proporcionalmente para manter a mesma força (F)." },
+        { q: "3. Uma força de 50N é aplicada em um corpo de 5kg. Qual a aceleração produzida?", options: ["5 m/s²", "10 m/s²", "250 m/s²"], correct: 1, explain: "a = F / m -> a = 50 / 5 = 10 m/s²." },
+        { q: "4. Sobre a 3ª Lei de Newton, por que o par de Ação e Reação não se anula?", options: ["Porque as forças são de intensidades diferentes", "Porque atuam no mesmo corpo", "Porque atuam em corpos diferentes"], correct: 2, explain: "Forças só se anulam se aplicadas no mesmo corpo. Ação e reação ocorrem sempre em objetos distintos." },
+        { q: "5. Um astronauta no espaço atira uma ferramenta para frente. O que acontece com ele?", options: ["Nada, pois não há gravidade", "Ele é empurrado para trás", "Ele para imediatamente"], correct: 1, explain: "Pela 3ª Lei, ao empurrar a ferramenta (ação), a ferramenta empurra o astronauta com a mesma força no sentido oposto (reação)." },
+        { q: "6. Qual a força necessária para acelerar um carro de 1000kg a 2 m/s²?", options: ["500 N", "1000 N", "2000 N"], correct: 2, explain: "F = m . a -> F = 1000 . 2 = 2000 N." },
+        { q: "7. O que acontece com um passageiro de um ônibus quando este freia bruscamente?", options: ["Ele é jogado para trás pela inércia", "Ele tende a continuar em movimento para frente", "A força de reação o puxa"], correct: 1, explain: "Pela inércia, o corpo do passageiro tende a manter a velocidade que o ônibus tinha antes de frear." },
+        { q: "8. Se um objeto está em equilíbrio (estático ou dinâmico), podemos afirmar que:", options: ["Não existem forças atuando nele", "A força resultante é nula", "A velocidade é necessariamente zero"], correct: 1, explain: "Equilíbrio significa Resultante = 0. O objeto pode estar parado ou em velocidade constante (MRU)." },
+        { q: "9. Peso e Massa são a mesma coisa?", options: ["Sim, no Sistema Internacional", "Não, peso é uma força e massa é a quantidade de matéria", "Sim, desde que estejamos na Terra"], correct: 1, explain: "Massa é escalar (kg) e constante. Peso é uma força (N) que depende da gravidade local ($P = m \cdot g$)." },
+        { q: "10. Se você empurra uma parede com 100N de força, qual a força que a parede exerce sobre você?", options: ["0 N, a parede está fixa", "50 N", "100 N"], correct: 2, explain: "Toda ação gera uma reação de mesma intensidade e sentido oposto." }
+    ];
+
+    let score = 0, answered = 0;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz');
+        container.innerHTML = "";
+        questions.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.innerHTML = `
+                <h3>Desafio ${index + 1}</h3>
+                <p>${item.q}</p>
+                <div id="opt-${index}">
+                    ${item.options.map((opt, i) => `<button class="option-btn" onclick="check(${index}, ${i})">${opt}</button>`).join('')}
+                </div>
+                <div class="feedback" id="feed-${index}"></div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    window.check = function(qIdx, optIdx) {
+        const feed = document.getElementById(`feed-${qIdx}`);
+        const buttons = document.getElementById(`opt-${qIdx}`).querySelectorAll('button');
+        buttons.forEach(b => b.disabled = true);
+        
+        if (optIdx === questions[qIdx].correct) {
+            feed.innerHTML = "✅ <b>Correto!</b> " + questions[qIdx].explain;
+            feed.className = 'feedback correct-box';
+            score++;
+        } else {
+            feed.innerHTML = "❌ <b>Errado.</b> " + questions[qIdx].explain;
+            feed.className = 'feedback wrong-box';
+        }
+        feed.style.display = 'block';
+        answered++;
+        document.getElementById('score').innerText = score;
+        document.getElementById('answered').innerText = answered;
+        if(answered === 10) showFinal();
+    }
+
+    function showFinal() {
+        if(score >= 7) {
+            const nome = prompt("Excelente! Digite seu nome para o certificado:");
+            document.getElementById('userName').innerText = nome || "Estudante de Física";
+            document.getElementById('finalGrade').innerText = (score/10)*100;
+            document.getElementById('final-area').style.display = 'block';
+            document.getElementById('certificate').style.display = 'block';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            if (window.parent) {
+                window.parent.postMessage({type: 'ACHIEVEMENT_UNLOCKED', module: 'newton'}, '*');
+            }
+        } else {
+            alert("Você acertou " + score + "/10. Revise as Leis de Newton e tente novamente para ganhar o certificado!");
+        }
+    }
+
+    function resetQuiz() {
+        score = 0; answered = 0;
+        document.getElementById('score').innerText = "0";
+        document.getElementById('answered').innerText = "0";
+        document.getElementById('final-area').style.display = 'none';
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+</script>
+</body>
+</html>
